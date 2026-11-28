@@ -14,6 +14,9 @@
 
 
 
+
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -83,7 +86,7 @@ body {
     to { text-shadow: 0 3px 0 #6d0a16, 0 0 30px rgba(255, 45, 64, 0.85); }
 }
 
-.intro-sub { margin: 14px 0 24px; font-size: 15px; color: #d9a3a8; }
+.intro-sub { margin: 10px 0 14px; font-size: 12px; color: #d9a3a8; }
 .intro-enter { display: inline-block; }
 
 .slot-enter-anim { animation: slot-enter 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
@@ -303,8 +306,8 @@ body {
 .luck-bar { display: flex; gap: 3px; height: 14px; direction: ltr; }
 .luck-seg { flex: 1; background: #2a0d12; box-shadow: inset 0 0 0 1px #4a1219; }
 .luck-seg.on { background: linear-gradient(180deg, #ff4d5e, #e01b30); box-shadow: 0 0 6px rgba(255,45,64,.7); }
-.luck-title { margin: 10px 0 16px; font-family: 'Press Start 2P', monospace; font-size: 15px; line-height: 1.6; color: #fff2f3; text-shadow: 0 0 12px rgba(255,45,64,.7); }
-.luck { margin-top: 0 !important; }
+.luck-title { margin: 10px 0 16px; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.6; color: #fff2f3; text-shadow: 0 0 12px rgba(255,45,64,.7); }
+.luck { margin-top: 0 !important; margin-bottom: 26px !important; }
 .luck-note { margin: 8px 0 0; font-size: 12px; color: #b98a8f; }
 </style>
 </head>
@@ -421,11 +424,11 @@ body {
         tag.appendChild(document.createTextNode(' عروض الجمعة الحلوة '));
         tag.appendChild(el('span', null, '\u2665'));
         panel.appendChild(tag);
+        panel.appendChild(el('p', 'intro-sub', 'حظك حلو كده كده عشان انا في حياتك'));
         var title = el('h1', 'intro-title');
         title.setAttribute('dir', 'ltr');
         title.innerHTML = "7ala's<br>Black Friday";
         panel.appendChild(title);
-        panel.appendChild(el('p', 'intro-sub', 'حظك حلو كده كده عشان انا في حياتك'));
         var btn = el('button', 'slot-spinbtn intro-enter', 'جربي حظك');
         btn.type = 'button';
         btn.addEventListener('click', function () {
@@ -442,7 +445,7 @@ body {
         var panel = el('div', 'intro-panel');
         panel.setAttribute('dir', 'rtl');
         panel.appendChild(bulbsRow(0));
-        panel.appendChild(el('h2', 'luck-title', 'مؤشر الحظ النهاردة'));
+        panel.appendChild(el('h2', 'luck-title', 'مؤشر مبدئي لحظ حلوتي النهاردة'));
         var luck = el('div', 'luck');
         var top = el('div', 'luck-top');
         top.appendChild(el('span', 'luck-label', 'نسبة حظك'));
@@ -457,7 +460,7 @@ body {
         note.id = 'lucknote';
         luck.appendChild(note);
         panel.appendChild(luck);
-        var press = el('button', 'slot-spinbtn intro-enter', 'دوسي');
+        var press = el('button', 'slot-spinbtn intro-enter', 'دوسي هنا');
         press.type = 'button';
         panel.appendChild(press);
         panel.appendChild(bulbsRow(1));
