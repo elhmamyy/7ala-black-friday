@@ -23,6 +23,7 @@
 
 
 
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -504,7 +505,7 @@ body {
             press.disabled = true;
             audio.fanfare();
             runLuck(function () {
-                note.textContent = 'حظك 99% النهاردة ♥';
+                note.textContent = 'يابنت المحظوظة ♥';
                 var go = el('button', 'slot-spinbtn intro-enter', 'بينا عالماكينة');
                 go.type = 'button';
                 go.addEventListener('click', function () { audio.fanfare(); renderMachine(true); });
