@@ -38,6 +38,9 @@
 
 
 
+
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -234,7 +237,9 @@ body {
 .kiss-row .kiss-token:nth-child(odd) { transform: rotate(-6deg); }
 .basket-body { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; z-index: 3; clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%); background: repeating-linear-gradient(45deg, rgba(0,0,0,.28) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgba(0,0,0,.28) 0 3px, transparent 3px 9px), linear-gradient(180deg, #b5702f, #8a5326 60%, #6a3d1b); pointer-events: none; }
 .basket-rim { position: absolute; left: -2%; right: -2%; bottom: 54px; height: 14px; z-index: 4; border-radius: 8px; background: linear-gradient(180deg, #c98440, #8a5326); box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 -2px 0 #5a3316; pointer-events: none; }
-.basket-empty { position: absolute; left: 0; right: 0; bottom: 86px; z-index: 2; text-align: center; font-size: 13px; color: #d9a3a8; }
+.basket-empty { position: absolute; left: 0; right: 0; bottom: -52px; z-index: 2; text-align: center; font-size: 13px; line-height: 1.5; color: #f0b8be; }
+.kiss-basket.is-empty .kiss-basket-label { display: none; }
+.kiss-basket.is-empty { margin-bottom: 74px; }
 .kiss-token { width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .kiss-token.is-taken { opacity: .35; }
 .kiss-ghost { position: fixed; z-index: 60; transform: translate(-50%, -50%) scale(1.25); pointer-events: none; cursor: grabbing; transition: none; }
@@ -400,6 +405,20 @@ body {
         if (text.length > 38) return ' len-l';
         if (text.length > 22) return ' len-m';
         return '';
+    }
+    function showEmpty() {
+        var be = document.getElementById('basketempty'); if (be) be.textContent = 'السلة فضيت برجاء ارسال بوسة عبر تطبيق الواتساب لو عايزاني املهالك تاني';
+        var bk = document.querySelector('.kiss-basket'); if (bk) bk.classList.add('is-empty');
+    }
+    var deck = [], lastOffer = -1;
+    function nextOffer() {
+        if (!deck.length) {
+            for (var i = 0; i < WIN_COUNT; i++) deck.push(i);
+            for (var j = deck.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var tmp = deck[j]; deck[j] = deck[k]; deck[k] = tmp; }
+            if (deck[deck.length - 1] === lastOffer) { var s = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = s; }
+        }
+        lastOffer = deck.pop();
+        return lastOffer;
     }
     function cellText(mi) { return mi === QUESTION ? '\u061F' : MESSAGES[mi].text; }
 
@@ -659,7 +678,7 @@ body {
         b.appendChild(row);
         b.appendChild(el('div', 'basket-body'));
         b.appendChild(el('div', 'basket-rim'));
-        var empty = el('div', 'basket-empty', kissesLeft ? '' : 'السلة فاضية، اعملي ريفرش وهتتملي تاني \u2665');
+        var empty = el('div', 'basket-empty', kissesLeft ? '' : 'السلة فضيت برجاء ارسال بوسة عبر تطبيق الواتساب لو عايزاني املهالك تاني');
         empty.id = 'basketempty';
         b.appendChild(empty);
         return b;
@@ -699,7 +718,7 @@ body {
                     src.remove();
                     kissesLeft -= 1;
                     hasKiss = true;
-                    if (!kissesLeft) { var be2 = document.getElementById('basketempty'); if (be2) be2.textContent = 'السلة فاضية، اعملي ريفرش وهتتملي تاني \u2665'; }
+                    if (!kissesLeft) showEmpty();
                     document.querySelector('.slot-coin').classList.add('loaded');
                     document.getElementById('hint').textContent = 'تم ايداع عدد واحد بوسة، تقدري تلفي';
                     audio.clunk();
@@ -751,8 +770,8 @@ body {
     function spin() {
         if (spinning) return;
         if (!hasKiss) {
-            document.getElementById('hint').textContent = kissesLeft ? 'حطي بوسة في الماكينة الأول ♥' : 'البوس خلص، اعملي ريفرش للصفحة وهتتملي السلة ♥';
-            var be = document.getElementById('basketempty'); if (be && !kissesLeft) be.textContent = 'السلة فاضية، اعملي ريفرش وهتتملي تاني \u2665';
+            if (kissesLeft) document.getElementById('hint').textContent = 'حطي بوسة في الماكينة الأول ♥';
+            if (!kissesLeft) showEmpty();
             var mm = document.getElementById('machine');
             mm.classList.remove('need-kiss'); void mm.offsetWidth; mm.classList.add('need-kiss');
             return;
@@ -777,7 +796,8 @@ body {
         timers.push(setTimeout(function () { lever.classList.remove('is-pulled'); }, 700));
 
         var isLose = spinCount === 1;
-        var winIdx = isLose ? LOSE_IDX : Math.floor(Math.random() * WIN_COUNT);
+        var winIdx = isLose ? LOSE_IDX : nextOffer();
+        (window.__offers = window.__offers || []).push(winIdx);
         var others = MESSAGES.map(function (_, i) { return i; }).filter(function (i) { return i !== winIdx && i !== LOSE_IDX; });
         var step = 0;
 
