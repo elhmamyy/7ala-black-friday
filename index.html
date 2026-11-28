@@ -17,6 +17,10 @@
 
 
 
+
+
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -86,7 +90,7 @@ body {
     to { text-shadow: 0 3px 0 #6d0a16, 0 0 30px rgba(255, 45, 64, 0.85); }
 }
 
-.intro-sub { margin: 10px 0 14px; font-size: 12px; color: #d9a3a8; }
+.intro-sub { margin: 16px 0 0; font-size: 12px; color: #d9a3a8; }
 .intro-enter { display: inline-block; }
 
 .slot-enter-anim { animation: slot-enter 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
@@ -190,6 +194,16 @@ body {
 .slot-cell.len-m { font-size: clamp(11px, 3.1vw, 13.5px); }
 .slot-cell.len-l { font-size: clamp(9.5px, 2.7vw, 11.5px); font-weight: 700; }
 .slot-strip.is-rolling .slot-cell { filter: blur(1.1px); }
+
+.slot-cell:nth-child(1), .slot-cell:nth-child(3) { filter: blur(2.2px); opacity: .5; }
+.slot-strip.is-rolling .slot-cell:nth-child(2) { filter: blur(1.1px); }
+.win-pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5,2,3,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: pop-bg .3s ease-out; }
+.win-pop-card { width: min(88vw, 360px); padding: 26px 20px 22px; text-align: center; background: linear-gradient(180deg, #2a0d12, #12060a); box-shadow: inset 0 0 0 3px #ff2d40, 0 0 40px rgba(255,45,64,.6); animation: pop-card .55s cubic-bezier(.2,1.5,.4,1); }
+.win-pop-hearts { color: #ff2d40; font-size: 22px; letter-spacing: 6px; text-shadow: 0 0 12px rgba(255,45,64,.9); }
+.win-pop-title { margin: 12px 0 14px; font-family: 'Press Start 2P', monospace; font-size: 20px; color: #fff2f3; text-shadow: 0 0 14px rgba(255,45,64,.9); }
+.win-pop-offer { margin: 0 0 20px; direction: ltr; font-weight: 800; font-size: 22px; line-height: 1.3; color: #fff2f3; text-shadow: 0 0 10px rgba(255,45,64,.7); }
+@keyframes pop-bg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-card { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 .slot-payline { position: absolute; top: 50%; left: -6px; right: -6px; height: 0; pointer-events: none; }
 .slot-payline::before, .slot-payline::after { content: ''; position: absolute; top: -8px; border: 8px solid transparent; }
@@ -308,6 +322,11 @@ body {
 .luck-seg.on { background: linear-gradient(180deg, #ff4d5e, #e01b30); box-shadow: 0 0 6px rgba(255,45,64,.7); }
 .luck-title { margin: 10px 0 16px; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.6; color: #fff2f3; text-shadow: 0 0 12px rgba(255,45,64,.7); }
 .luck { margin-top: 0 !important; margin-bottom: 26px !important; }
+.luck { clip-path: none !important; overflow: visible; padding: 18px 12px 18px !important; }
+.luck-bar { height: 16px; }
+.luck-seg { transition: transform .18s ease-out, background .18s; transform-origin: center; }
+.luck-seg.on { transform: scaleY(1.7); }
+.luck-note:empty { display: none; }
 .luck-note { margin: 8px 0 0; font-size: 12px; color: #b98a8f; }
 </style>
 </head>
@@ -424,7 +443,6 @@ body {
         tag.appendChild(document.createTextNode(' عروض الجمعة الحلوة '));
         tag.appendChild(el('span', null, '\u2665'));
         panel.appendChild(tag);
-        panel.appendChild(el('p', 'intro-sub', 'حظك حلو كده كده عشان انا في حياتك'));
         var title = el('h1', 'intro-title');
         title.setAttribute('dir', 'ltr');
         title.innerHTML = "7ala's<br>Black Friday";
@@ -436,6 +454,7 @@ body {
             renderLuck();
         });
         panel.appendChild(btn);
+        panel.appendChild(el('p', 'intro-sub', 'حظك حلو كده كده عشان انا في حياتك'));
         panel.appendChild(bulbsRow(1));
         page.appendChild(panel);
     }
@@ -456,11 +475,11 @@ body {
         var bar = el('div', 'luck-bar');
         for (var s = 0; s < 20; s++) bar.appendChild(el('span', 'luck-seg'));
         luck.appendChild(bar);
-        var note = el('p', 'luck-note', 'دوسي على الزرار وشوفي حظك');
+        var note = el('p', 'luck-note', '');
         note.id = 'lucknote';
         luck.appendChild(note);
         panel.appendChild(luck);
-        var press = el('button', 'slot-spinbtn intro-enter', 'دوسي هنا');
+        var press = el('button', 'slot-spinbtn intro-enter', 'سمي ودوسي');
         press.type = 'button';
         panel.appendChild(press);
         panel.appendChild(bulbsRow(1));
@@ -575,6 +594,24 @@ body {
         page.appendChild(wrap);
     }
 
+    function showWinPop(idx) {
+        var old = document.querySelector('.win-pop');
+        if (old) old.remove();
+        var ov = el('div', 'win-pop');
+        ov.id = 'winpop';
+        var card = el('div', 'win-pop-card');
+        card.appendChild(el('div', 'win-pop-hearts', '\u2665 \u2665 \u2665'));
+        card.appendChild(el('div', 'win-pop-title', 'JACKPOT'));
+        card.appendChild(el('p', 'win-pop-offer', cellText(idx)));
+        var ok = el('button', 'slot-spinbtn', 'تمام \u2665');
+        ok.type = 'button';
+        ok.addEventListener('click', function () { ov.remove(); });
+        card.appendChild(ok);
+        ov.appendChild(card);
+        document.body.appendChild(ov);
+        audio.fanfare();
+    }
+
     function setReelCells(r, mis, rolling) {
         var reel = document.querySelectorAll('.slot-reel')[r];
         var strip = reel.querySelector('.slot-strip');
@@ -597,6 +634,7 @@ body {
         spinning = true;
         spinCount += 1;
         document.getElementById('machine').classList.remove('is-win');
+        var oldPop = document.querySelector('.win-pop'); if (oldPop) oldPop.remove();
         var oldBurst = document.querySelector('.hearts-burst');
         if (oldBurst) oldBurst.remove();
         var btn = document.getElementById('spinbtn');
@@ -647,6 +685,8 @@ body {
                         burst.appendChild(h);
                     }
                     document.querySelector('.slot-window').appendChild(burst);
+                    var popT = setTimeout(function () { showWinPop(winIdx); }, 900);
+                    timers.push(popT);
                 }
             }, STOP_MS[r]);
             timers.push(iv, to);
