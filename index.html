@@ -37,6 +37,7 @@
 
 
 
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -74,7 +75,8 @@ body {
     text-align: center;
 }
 
-.intro-panel .slot-bulbs { margin-bottom: 22px; }
+.intro-panel .slot-title.is-name { font-size: clamp(13px, 4.1vw, 21px); letter-spacing: 1px; direction: ltr; text-align: center; padding: 6px 0 8px; }
+.slot-bulbs { margin-bottom: 22px; }
 .intro-panel .slot-bulbs:last-child { margin: 26px 0 0; }
 
 .intro-tag {
@@ -583,14 +585,13 @@ body {
 
         var marquee = el('div', 'slot-marquee');
         marquee.appendChild(bulbsRow(0));
-        marquee.appendChild(el('div', 'slot-toptitle', '7aloly Jackpot'));
         var dome = el('div', 'slot-dome');
         dome.setAttribute('aria-hidden', 'true');
         dome.appendChild(el('span', 'slot-star', '\u2665'));
         dome.appendChild(el('span', 'slot-star is-big', '\u2665'));
         dome.appendChild(el('span', 'slot-star', '\u2665'));
         marquee.appendChild(dome);
-        marquee.appendChild(el('div', 'slot-title', 'JACKPOT'));
+        marquee.appendChild(el('div', 'slot-title is-name', '7aloly Jackpot'));
         marquee.appendChild(bulbsRow(1));
         m.appendChild(marquee);
 
@@ -726,7 +727,7 @@ body {
         ok.type = 'button';
         ok.addEventListener('click', function () { ov.remove(); });
         card.appendChild(ok);
-        card.appendChild(el('div', 'win-pop-fine', 'No exchanges. No Refunds.'));
+        if (idx !== LOSE_IDX) card.appendChild(el('div', 'win-pop-fine', 'No exchanges. No Refunds.'));
         ov.appendChild(card);
         document.body.appendChild(ov);
         if (idx !== LOSE_IDX) audio.fanfare();
