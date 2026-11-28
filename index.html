@@ -29,6 +29,8 @@
 
 
 
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -214,8 +216,8 @@ body {
 @keyframes pop-bg { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-card { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-.kiss-basket { position: relative; width: min(86%, 340px); height: 176px; margin: 24px auto 0; }
-.kiss-basket-label { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: 12.5px; color: #d9a3a8; }
+.kiss-basket { position: relative; width: min(86%, 340px); height: 176px; margin: 24px auto 56px; }
+.kiss-basket-label { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font-size: 12.5px; color: #d9a3a8; }
 .basket-handle { position: absolute; top: 4px; left: 14%; right: 14%; height: 130px; border: 8px solid #8a5326; border-bottom: 0; border-radius: 120px 120px 0 0; box-shadow: inset 0 0 0 2px #5a3316, 0 0 10px rgba(0,0,0,.6); }
 .kiss-row { position: absolute; left: 6%; right: 6%; bottom: 56px; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: 2px; min-height: 48px; }
 .kiss-row .kiss-token:nth-child(even) { transform: translateY(-9px) rotate(8deg); }
@@ -223,7 +225,7 @@ body {
 .basket-body { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; z-index: 3; clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%); background: repeating-linear-gradient(45deg, rgba(0,0,0,.28) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgba(0,0,0,.28) 0 3px, transparent 3px 9px), linear-gradient(180deg, #b5702f, #8a5326 60%, #6a3d1b); pointer-events: none; }
 .basket-rim { position: absolute; left: -2%; right: -2%; bottom: 54px; height: 14px; z-index: 4; border-radius: 8px; background: linear-gradient(180deg, #c98440, #8a5326); box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 -2px 0 #5a3316; pointer-events: none; }
 .basket-empty { position: absolute; left: 0; right: 0; bottom: 86px; z-index: 2; text-align: center; font-size: 13px; color: #d9a3a8; }
-.kiss-token { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: radial-gradient(circle at 35% 30%, #ff6a78, #c4132a); box-shadow: 0 0 0 3px #7a0f1d, 0 0 12px rgba(255,45,64,.6); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kiss-token { width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .kiss-token.is-taken { opacity: .35; }
 .kiss-ghost { position: fixed; z-index: 60; transform: translate(-50%, -50%) scale(1.25); pointer-events: none; cursor: grabbing; transition: none; }
 .kiss-ghost.is-inserting { transition: left .25s ease-in, top .25s ease-in, transform .25s ease-in; transform: translate(-50%, -50%) scale(.3); }
@@ -636,7 +638,7 @@ body {
         b.appendChild(el('div', 'basket-handle'));
         var row = el('div', 'kiss-row');
         for (var k = 0; k < kissesLeft; k++) {
-            var tok = el('div', 'kiss-token'); tok.innerHTML = '<svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path d="M2 12 C7 4 12 3 16 7 C20 3 25 4 30 12 C25 21 20 22 16 21 C12 22 7 21 2 12Z" fill="#fff2f3"/><path d="M3 12 C10 14 22 14 29 12" stroke="#c4132a" stroke-width="1.6" fill="none"/></svg>';
+            var tok = el('div', 'kiss-token'); tok.innerHTML = '<svg viewBox="0 0 48 34" width="46" height="32" aria-hidden="true"><path d="M2 17 C8 8 15 4 20 6 C22 7 23 8 24 9 C25 8 26 7 28 6 C33 4 40 8 46 17 C40 29 32 32 24 32 C16 32 8 29 2 17Z" fill="#e0182f"/><path d="M2 17 C10 21 17 20 24 15 C31 20 38 21 46 17" stroke="#7a0714" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M10 11 C14 7 18 7 21 9" stroke="#ff8a96" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 25 C19 28 29 28 34 25" stroke="#ff7a88" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
             tok.addEventListener('pointerdown', startKissDrag);
             row.appendChild(tok);
         }
@@ -685,7 +687,7 @@ body {
                     hasKiss = true;
                     if (!kissesLeft) { var be2 = document.getElementById('basketempty'); if (be2) be2.textContent = 'السلة فاضية، اعملي ريفرش وهتتملي تاني \u2665'; }
                     document.querySelector('.slot-coin').classList.add('loaded');
-                    document.getElementById('hint').textContent = 'البوسة اتحطت، لفي دلوقتي \u2665';
+                    document.getElementById('hint').textContent = 'تم ايداع عدد واحد بوسة، تقدري تلفي';
                     audio.clunk();
                 }, 260);
             } else {
