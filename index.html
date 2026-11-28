@@ -21,6 +21,8 @@
 
 
 
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -204,6 +206,19 @@ body {
 .win-pop-offer { margin: 0 0 20px; direction: ltr; font-weight: 800; font-size: 22px; line-height: 1.3; color: #fff2f3; text-shadow: 0 0 10px rgba(255,45,64,.7); }
 @keyframes pop-bg { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-card { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.kiss-basket { margin-top: 18px; text-align: center; }
+.kiss-basket-label { font-size: 13px; color: #d9a3a8; margin-bottom: 10px; }
+.kiss-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 12px 6px; background: repeating-linear-gradient(90deg, #2a1410 0 6px, #1e0f0c 6px 12px); box-shadow: inset 0 0 0 2px #4a1219; border-radius: 6px 6px 0 0; }
+.kiss-basket-rim { height: 10px; background: #4a1219; border-radius: 0 0 14px 14px; box-shadow: 0 0 10px rgba(255,45,64,.35); }
+.kiss-token { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: radial-gradient(circle at 35% 30%, #ff6a78, #c4132a); box-shadow: 0 0 0 3px #7a0f1d, 0 0 12px rgba(255,45,64,.6); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kiss-token.is-taken { opacity: .35; }
+.kiss-ghost { position: fixed; z-index: 60; transform: translate(-50%, -50%) scale(1.25); pointer-events: none; cursor: grabbing; transition: none; }
+.kiss-ghost.is-inserting { transition: left .25s ease-in, top .25s ease-in, transform .25s ease-in; transform: translate(-50%, -50%) scale(.3); }
+.slot-machine.drop-ready { box-shadow: 0 0 0 3px #ff2d40, 0 0 30px rgba(255,45,64,.7); }
+.slot-coin.loaded span { background: #ff2d40; box-shadow: 0 0 10px #ff2d40, 0 0 20px rgba(255,45,64,.8); }
+.slot-machine.need-kiss { animation: need-kiss .4s; }
+@keyframes need-kiss { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 .slot-payline { position: absolute; top: 50%; left: -6px; right: -6px; height: 0; pointer-events: none; }
 .slot-payline::before, .slot-payline::after { content: ''; position: absolute; top: -8px; border: 8px solid transparent; }
@@ -422,6 +437,7 @@ body {
     var reels = [];
     var spinning = false;
     var matched = false;
+    var hasKiss = false;
     var spinCount = 0;
     var timers = [];
 
@@ -524,7 +540,7 @@ body {
         reels = [0, 1, 2].map(function () {
             return { cells: [QUESTION, QUESTION, QUESTION], rolling: false };
         });
-        spinning = false; matched = false; spinCount = 0;
+        spinning = false; matched = false; spinCount = 0; hasKiss = false;
         clearTimers();
 
         var wrap = animate ? el('div', 'slot-enter-anim') : el('div');
@@ -574,7 +590,7 @@ body {
         deck.appendChild(tray);
         m.appendChild(deck);
 
-        var hint = el('p', 'slot-hint', '\u062F\u0648\u0633 \u0639\u0644\u0649 \u0632\u0631\u0627\u0631 \u0627\u0644\u0644\u0641 \u0623\u0648 \u0627\u0633\u062D\u0628 \u0627\u0644\u0630\u0631\u0627\u0639\u060C \u0648\u062E\u0644\u064A\u0643 \u0633\u0627\u0645\u0639 \u0627\u0644\u0635\u0648\u062A');
+        var hint = el('p', 'slot-hint', 'اسحبي بوسة من السلة وحطيها في الماكينة قبل ما تلفي ♥');
         hint.setAttribute('aria-live', 'polite');
         hint.id = 'hint';
         m.appendChild(hint);
@@ -591,7 +607,67 @@ body {
         m.appendChild(lever);
 
         wrap.appendChild(m);
+        wrap.appendChild(buildBasket());
         page.appendChild(wrap);
+    }
+
+    function buildBasket() {
+        var b = el('div', 'kiss-basket');
+        b.appendChild(el('div', 'kiss-basket-label', 'سلة البوس \u2665 اسحبي بوسة وحطيها في الماكينة'));
+        var row = el('div', 'kiss-row');
+        for (var k = 0; k < 6; k++) {
+            var tok = el('div', 'kiss-token'); tok.innerHTML = '<svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path d="M2 12 C7 4 12 3 16 7 C20 3 25 4 30 12 C25 21 20 22 16 21 C12 22 7 21 2 12Z" fill="#fff2f3"/><path d="M3 12 C10 14 22 14 29 12" stroke="#c4132a" stroke-width="1.6" fill="none"/></svg>';
+            tok.addEventListener('pointerdown', startKissDrag);
+            row.appendChild(tok);
+        }
+        b.appendChild(row);
+        b.appendChild(el('div', 'kiss-basket-rim'));
+        return b;
+    }
+    function startKissDrag(e) {
+        if (spinning || hasKiss) return;
+        e.preventDefault();
+        var src = e.currentTarget;
+        var ghost = el('div', 'kiss-token kiss-ghost'); ghost.innerHTML = src.innerHTML;
+        document.body.appendChild(ghost);
+        var machine = document.getElementById('machine');
+        function pos(ev) {
+            ghost.style.left = ev.clientX + 'px';
+            ghost.style.top = ev.clientY + 'px';
+            var r = machine.getBoundingClientRect();
+            var over = ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+            machine.classList.toggle('drop-ready', over);
+            return over;
+        }
+        pos(e);
+        src.classList.add('is-taken');
+        function move(ev) { pos(ev); }
+        function up(ev) {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', up);
+            var over = pos(ev);
+            machine.classList.remove('drop-ready');
+            src.classList.remove('is-taken');
+            if (over) {
+                var slot = document.querySelector('.slot-coin').getBoundingClientRect();
+                ghost.classList.add('is-inserting');
+                ghost.style.left = (slot.left + slot.width / 2) + 'px';
+                ghost.style.top = (slot.top + slot.height / 2) + 'px';
+                setTimeout(function () {
+                    ghost.remove();
+                    hasKiss = true;
+                    document.querySelector('.slot-coin').classList.add('loaded');
+                    document.getElementById('hint').textContent = 'البوسة اتحطت، لفي دلوقتي \u2665';
+                    audio.clunk();
+                }, 260);
+            } else {
+                ghost.remove();
+            }
+        }
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
     }
 
     function showWinPop(idx) {
@@ -629,6 +705,14 @@ body {
 
     function spin() {
         if (spinning) return;
+        if (!hasKiss) {
+            document.getElementById('hint').textContent = 'حطي بوسة في الماكينة الأول ♥';
+            var mm = document.getElementById('machine');
+            mm.classList.remove('need-kiss'); void mm.offsetWidth; mm.classList.add('need-kiss');
+            return;
+        }
+        hasKiss = false;
+        var cs = document.querySelector('.slot-coin'); if (cs) cs.classList.remove('loaded');
         clearTimers();
         matched = false;
         spinning = true;
@@ -674,7 +758,7 @@ body {
                     var btn2 = document.getElementById('spinbtn');
                     btn2.disabled = false;
                     btn2.textContent = '\u0644\u0641';
-                    document.getElementById('hint').textContent = 'JACKPOT! \u0639\u0631\u0636 \u0643\u0633\u0628\u0627\u0646';
+                    document.getElementById('hint').textContent = 'مع حبيبك محمود المكاسب بلا حدود';
                     var burst = el('div', 'hearts-burst');
                     burst.setAttribute('aria-hidden', 'true');
                     for (var i = 0; i < 14; i++) {
