@@ -13,6 +13,7 @@
 
 
 
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -302,6 +303,8 @@ body {
 .luck-bar { display: flex; gap: 3px; height: 14px; direction: ltr; }
 .luck-seg { flex: 1; background: #2a0d12; box-shadow: inset 0 0 0 1px #4a1219; }
 .luck-seg.on { background: linear-gradient(180deg, #ff4d5e, #e01b30); box-shadow: 0 0 6px rgba(255,45,64,.7); }
+.luck-title { margin: 10px 0 16px; font-family: 'Press Start 2P', monospace; font-size: 15px; line-height: 1.6; color: #fff2f3; text-shadow: 0 0 12px rgba(255,45,64,.7); }
+.luck { margin-top: 0 !important; }
 .luck-note { margin: 8px 0 0; font-size: 12px; color: #b98a8f; }
 </style>
 </head>
@@ -415,43 +418,82 @@ body {
         tag.setAttribute('aria-hidden', 'true');
         var heart = el('span', null, '\u2665');
         tag.appendChild(heart);
-        tag.appendChild(document.createTextNode(' \u0639\u0631\u0636 \u062E\u0627\u0635'));
+        tag.appendChild(document.createTextNode(' عروض الجمعة الحلوة '));
+        tag.appendChild(el('span', null, '\u2665'));
         panel.appendChild(tag);
         var title = el('h1', 'intro-title');
         title.setAttribute('dir', 'ltr');
         title.innerHTML = "7ala's<br>Black Friday";
         panel.appendChild(title);
-        panel.appendChild(el('p', 'intro-sub', '\u0645\u0627\u0643\u064A\u0646\u0629 \u062C\u0627\u0643\u0628\u0648\u062A \u0642\u0644\u0648\u0628 \u0645\u0633\u062A\u0646\u064A\u0629 \u0623\u0648\u0644 \u0644\u0641\u0629'));
-        var btn = el('button', 'slot-spinbtn intro-enter', '\u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u0643\u064A\u0646\u0629');
+        panel.appendChild(el('p', 'intro-sub', 'حظك حلو كده كده عشان انا في حياتك'));
+        var btn = el('button', 'slot-spinbtn intro-enter', 'جربي حظك');
         btn.type = 'button';
         btn.addEventListener('click', function () {
             audio.fanfare();
-            renderMachine(true);
+            renderLuck();
         });
         panel.appendChild(btn);
         panel.appendChild(bulbsRow(1));
         page.appendChild(panel);
     }
 
-    function todaysLuck() {
-        var d = new Date();
-        var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-        var x = Math.imul(seed, 2654435761) >>> 0;
-        x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0;
-        x = (x ^ (x >>> 13)) >>> 0;
-        return 61 + (x % 40);
+    function renderLuck() {
+        page.innerHTML = '';
+        var panel = el('div', 'intro-panel');
+        panel.setAttribute('dir', 'rtl');
+        panel.appendChild(bulbsRow(0));
+        panel.appendChild(el('h2', 'luck-title', 'مؤشر الحظ النهاردة'));
+        var luck = el('div', 'luck');
+        var top = el('div', 'luck-top');
+        top.appendChild(el('span', 'luck-label', 'نسبة حظك'));
+        var lv = el('span', 'luck-val', '0%');
+        lv.id = 'luckval';
+        top.appendChild(lv);
+        luck.appendChild(top);
+        var bar = el('div', 'luck-bar');
+        for (var s = 0; s < 20; s++) bar.appendChild(el('span', 'luck-seg'));
+        luck.appendChild(bar);
+        var note = el('p', 'luck-note', 'دوسي على الزرار وشوفي حظك');
+        note.id = 'lucknote';
+        luck.appendChild(note);
+        panel.appendChild(luck);
+        var press = el('button', 'slot-spinbtn intro-enter', 'دوسي');
+        press.type = 'button';
+        panel.appendChild(press);
+        panel.appendChild(bulbsRow(1));
+        page.appendChild(panel);
+        press.addEventListener('click', function () {
+            press.disabled = true;
+            audio.fanfare();
+            runLuck(function () {
+                note.textContent = 'حظك 99% النهاردة ♥';
+                var go = el('button', 'slot-spinbtn intro-enter', 'بينا عالماكينة');
+                go.type = 'button';
+                go.addEventListener('click', function () { audio.fanfare(); renderMachine(true); });
+                panel.insertBefore(go, panel.lastChild);
+                press.style.display = 'none';
+            });
+        });
     }
-    function animateLuck(target) {
+    function runLuck(done) {
         var segs = document.querySelectorAll('.luck-seg');
         var val = document.getElementById('luckval');
-        var cur = 0;
+        var path = [100, 8, 92, 25, 100, 40, 96, 60, 99];
+        var cur = 0, idx = 0;
         var iv = setInterval(function () {
-            cur += 3;
-            if (cur >= target) { cur = target; clearInterval(iv); }
+            var target = path[idx];
+            var step = 3;
+            if (cur < target) cur = Math.min(target, cur + step);
+            else cur = Math.max(target, cur - step);
             val.textContent = cur + '%';
             var on = Math.round(cur / 100 * segs.length);
             for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < on);
+            if (cur === target) {
+                idx++;
+                if (idx >= path.length) { clearInterval(iv); done(); }
+            }
         }, 30);
+        timers.push(iv);
     }
 
     /* ---------- machine ---------- */
@@ -516,18 +558,6 @@ body {
         m.appendChild(hint);
 
 
-        var luck = el('div', 'luck');
-        var top = el('div', 'luck-top');
-        top.appendChild(el('span', 'luck-label', '\u0645\u0624\u0634\u0631 \u0627\u0644\u062D\u0638 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629'));
-        var lv = el('span', 'luck-val', '0%');
-        lv.id = 'luckval';
-        top.appendChild(lv);
-        luck.appendChild(top);
-        var bar = el('div', 'luck-bar');
-        for (var s = 0; s < 20; s++) bar.appendChild(el('span', 'luck-seg'));
-        luck.appendChild(bar);
-        luck.appendChild(el('p', 'luck-note', '\u0642\u064A\u0627\u0633 \u0645\u0628\u062F\u0626\u064A \u0644\u062D\u0638\u0643 \u0627\u0644\u064A\u0648\u0645'));
-        m.appendChild(luck);
 
         var lever = el('button', 'slot-lever');
         lever.type = 'button';
@@ -540,7 +570,6 @@ body {
 
         wrap.appendChild(m);
         page.appendChild(wrap);
-        animateLuck(todaysLuck());
     }
 
     function setReelCells(r, mis, rolling) {
