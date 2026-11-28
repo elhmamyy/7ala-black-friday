@@ -35,6 +35,8 @@
 
 
 
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -215,6 +217,7 @@ body {
 .win-pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5,2,3,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: pop-bg .3s ease-out; }
 .win-pop-card { width: min(88vw, 360px); padding: 26px 20px 22px; text-align: center; background: linear-gradient(180deg, #2a0d12, #12060a); box-shadow: inset 0 0 0 3px #ff2d40, 0 0 40px rgba(255,45,64,.6); animation: pop-card .55s cubic-bezier(.2,1.5,.4,1); }
 .win-pop-fine { margin-top: 14px; direction: ltr; font-family: 'Chakra Petch', sans-serif; font-size: 11px; letter-spacing: .5px; color: #c98a92; opacity: .85; }
+.win-pop-sub { margin: -10px 0 20px; direction: ltr; font-size: 14px; line-height: 1.35; color: #e9b3b9; }
 .win-pop-hearts { color: #ff2d40; font-size: 22px; letter-spacing: 6px; text-shadow: 0 0 12px rgba(255,45,64,.9); }
 .win-pop-title { direction: ltr; margin: 12px 0 14px; font-family: 'Press Start 2P', monospace; font-size: 20px; color: #fff2f3; text-shadow: 0 0 14px rgba(255,45,64,.9); }
 .win-pop-offer { margin: 0 0 20px; direction: ltr; font-weight: 800; font-size: 22px; line-height: 1.3; color: #fff2f3; text-shadow: 0 0 10px rgba(255,45,64,.7); }
@@ -374,15 +377,18 @@ body {
 <script>
 (function () {
     var MESSAGES = [
-        { text: 'Buy Nothing, Get Everything', note: 523.25 },
-        { text: '2X Attention', note: 587.33 },
-        { text: 'Buy 1 Get 10 Kisses', note: 659.25 },
-        { text: '100% OFF on Unconditional Love', note: 698.46 },
-        { text: 'Exclusive VIP Access on working time (Video Call included)', note: 783.99 },
-        { text: 'Flash Sale: 15 minutes of uninterrupted kisses.', note: 880.0 },
-        { text: 'Better Luck Next Time (just an excuse to steal another kiss)', note: 392.0 }
+        { text: 'Buy Nothing, Get Everything', sub: 'zero Cost, unlimited Benefits', note: 523.25 },
+        { text: '2X Attention', sub: 'double the attention, same price', note: 587.33 },
+        { text: 'Buy 1, Get 10', sub: 'kisses', note: 659.25 },
+        { text: '100% OFF on Unconditional Love', sub: 'no hidden fees, no conditions', note: 698.46 },
+        { text: 'Exclusive VIP Access', sub: 'video calls on my working hours', note: 783.99 },
+        { text: 'Flash Sale 15mins of uninterrupted touches', sub: '', note: 880.0 },
+        { text: 'Premium Podcast Service', sub: '+10mins of random storytelling, delivered as voice record', note: 987.77 },
+        { text: 'All Access Pass', sub: 'unlimited access to my time, attention and affection', note: 1046.5 },
+        { text: 'Early Bird Access', sub: 'free Morning calls right after you wake up. valid for 7 days', note: 1174.66 },
+        { text: 'Better Luck Next Time', sub: 'just an excuse to steal another kiss', note: 392.0 }
     ];
-    var WIN_COUNT = 6, LOSE_IDX = 6;
+    var WIN_COUNT = 9, LOSE_IDX = 9;
     var REEL_TIMBRES = ['triangle', 'sine', 'square'];
     var STOP_MS = [1000, 1600, 2200];
     var TICK_MS = 95;
@@ -713,9 +719,10 @@ body {
         ov.id = 'winpop';
         var card = el('div', 'win-pop-card');
         card.appendChild(el('div', 'win-pop-hearts', '\u2665 \u2665 \u2665'));
-        card.appendChild(el('div', 'win-pop-title', idx === LOSE_IDX ? 'OOPS!' : 'JACKPOT'));
+        card.appendChild(el('div', 'win-pop-title', idx === LOSE_IDX ? 'OOPS!' : 'lucky you'));
         card.appendChild(el('p', 'win-pop-offer', cellText(idx)));
-        var ok = el('button', 'slot-spinbtn', 'بحب حبيبي \u2665');
+        if (MESSAGES[idx].sub) card.appendChild(el('p', 'win-pop-sub', '(' + MESSAGES[idx].sub + ')'));
+        var ok = el('button', 'slot-spinbtn', idx === LOSE_IDX ? 'حظ اوفر المرة القادمة' : 'بحب حبيبي \u2665');
         ok.type = 'button';
         ok.addEventListener('click', function () { ov.remove(); });
         card.appendChild(ok);
