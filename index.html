@@ -41,6 +41,9 @@
 
 
 
+
+
+
 html, body { margin: 0; min-height: 100%; }
 body {
     background: #080405;
@@ -239,6 +242,8 @@ body {
 .basket-rim { position: absolute; left: -2%; right: -2%; bottom: 54px; height: 14px; z-index: 4; border-radius: 8px; background: linear-gradient(180deg, #c98440, #8a5326); box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 -2px 0 #5a3316; pointer-events: none; }
 .basket-empty { position: absolute; left: 0; right: 0; bottom: -52px; z-index: 2; text-align: center; font-size: 13px; line-height: 1.5; color: #f0b8be; }
 .kiss-basket.is-empty .kiss-basket-label { display: none; }
+.basket-wa { position: absolute; left: 50%; bottom: 62px; z-index: 2; transform: translateX(-50%); filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); animation: wa-pop .5s ease-out; }
+@keyframes wa-pop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 .kiss-basket.is-empty { margin-bottom: 74px; }
 .kiss-token { width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .kiss-token.is-taken { opacity: .35; }
@@ -386,7 +391,7 @@ body {
     var MESSAGES = [
         { text: 'Buy Nothing, Get Everything', sub: 'zero Cost, unlimited Benefits', note: 523.25 },
         { text: '2X Attention', sub: 'double the attention, same price', note: 587.33 },
-        { text: 'Buy 1, Get 10', sub: 'kisses', note: 659.25 },
+        { text: 'Buy 1, Get 10', sub: 'Kissesssss', note: 659.25 },
         { text: '100% OFF on Unconditional Love', sub: 'no hidden fees, no conditions', note: 698.46 },
         { text: 'Exclusive VIP Access', sub: 'video calls on my working hours', note: 783.99 },
         { text: 'Flash Sale 15mins of uninterrupted touches', sub: '', note: 880.0 },
@@ -408,17 +413,25 @@ body {
     }
     function showEmpty() {
         var be = document.getElementById('basketempty'); if (be) be.textContent = 'السلة فضيت برجاء ارسال بوسة عبر تطبيق الواتساب لو عايزاني املهالك تاني';
-        var bk = document.querySelector('.kiss-basket'); if (bk) bk.classList.add('is-empty');
-    }
-    var deck = [], lastOffer = -1;
-    function nextOffer() {
-        if (!deck.length) {
-            for (var i = 0; i < WIN_COUNT; i++) deck.push(i);
-            for (var j = deck.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var tmp = deck[j]; deck[j] = deck[k]; deck[k] = tmp; }
-            if (deck[deck.length - 1] === lastOffer) { var s = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = s; }
+        var bk = document.querySelector('.kiss-basket');
+        if (bk) {
+            bk.classList.add('is-empty');
+            if (!bk.querySelector('.basket-wa')) {
+                var wa = el('div', 'basket-wa'); wa.setAttribute('aria-label', 'WhatsApp');
+                wa.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#25D366"/><path d="M32 13.5c-10.2 0-18.5 8.2-18.5 18.4 0 3.3.9 6.4 2.5 9.1l-2.7 9.9 10.2-2.7c2.6 1.4 5.5 2.200 8.500 2.200 10.200 0 18.500-8.200 18.500-18.400S42.200 13.500 32 13.500z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M25.300 22.500c-.7-1.500-1.400-1.500-2.100-1.500-.6 0-1.300.1-1.900.8-.7.700-2.500 2.400-2.500 5.800s2.600 6.700 2.900 7.200c.4.500 5 8 12.300 10.900 6.100 2.400 7.300 1.900 8.600 1.800 1.300-.1 4.300-1.800 4.900-3.500.6-1.700.6-3.200.4-3.500-.2-.3-.7-.5-1.500-.9-.8-.4-4.300-2.100-5-2.400-.7-.2-1.200-.4-1.700.4s-1.900 2.400-2.300 2.900c-.4.500-.8.600-1.600.2-.8-.4-3.100-1.100-5.900-3.600-2.200-1.900-3.600-4.300-4-5-.4-.8 0-1.200.3-1.600.3-.3.800-.9 1.100-1.400.4-.5.500-.8.800-1.300.2-.5.100-1 0-1.400-.2-.4-1.600-3.900-2.100-5.300z" fill="#fff"/></svg>';
+                bk.appendChild(wa);
+            }
         }
-        lastOffer = deck.pop();
-        return lastOffer;
+    }
+    var ORDER = [3, 6, 2, 4, 0, 5, 7, 8, 1];
+    var ORDER_KEY = '7ala-bf-next';
+    var orderPtr = 0;
+    try { var sv = parseInt(window.localStorage.getItem(ORDER_KEY), 10); if (sv >= 0 && sv < ORDER.length) orderPtr = sv; } catch (e) {}
+    function nextOffer() {
+        var idx = ORDER[orderPtr];
+        orderPtr = (orderPtr + 1) % ORDER.length;
+        try { window.localStorage.setItem(ORDER_KEY, String(orderPtr)); } catch (e) {}
+        return idx;
     }
     function cellText(mi) { return mi === QUESTION ? '\u061F' : MESSAGES[mi].text; }
 
@@ -491,7 +504,7 @@ body {
     var spinning = false;
     var matched = false;
     var hasKiss = false;
-    var kissesLeft = 5;
+    var kissesLeft = 6;
     var spinCount = 0;
     var timers = [];
 
